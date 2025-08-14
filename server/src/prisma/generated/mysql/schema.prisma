@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/mysql"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("MYSQL_DATABASE_URL")
+}
+
+model Product {
+  id                   Int       @id @default(autoincrement())
+  title                String
+  description          String
+  category             String
+  price                Float
+  discountPercentage   Float
+  rating               Float
+  stock                Int
+  tags                 Tag[]     @relation("ProductTags")
+  brand                String?
+  sku                  String
+  weight               Int
+  dimensions           Dimension @relation(fields: [dimensionId], references: [id])
+  dimensionId          Int
+  warrantyInformation  String
+  shippingInformation  String
+  availabilityStatus   String
+  reviews              Review[]
+  returnPolicy         String
+  minimumOrderQuantity Int
+  meta                 Meta      @relation(fields: [metaId], references: [id])
+  metaId               Int
+  images               Image[]
+  thumbnail            String
+}
+
+model Tag {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[] @relation("ProductTags")
+}
+
+model Dimension {
+  id      Int       @id @default(autoincrement())
+  width   Float
+  height  Float
+  depth   Float
+  product Product[]
+}
+
+model Review {
+  id            Int      @id @default(autoincrement())
+  rating        Int
+  comment       String
+  date          DateTime
+  reviewerName  String
+  reviewerEmail String
+  product       Product  @relation(fields: [productId], references: [id])
+  productId     Int
+}
+
+model Meta {
+  id        Int       @id @default(autoincrement())
+  createdAt DateTime
+  updatedAt DateTime
+  barcode   String
+  qrCode    String
+  product   Product[]
+}
+
+model Image {
+  id        Int     @id @default(autoincrement())
+  url       String
+  product   Product @relation(fields: [productId], references: [id])
+  productId Int
+}
